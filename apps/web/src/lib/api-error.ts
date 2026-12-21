@@ -8,7 +8,7 @@ export class ApiError extends Error {
   }
 }
 
-const NETWORK_ERROR_HINT = "That didn't go through. Try again."
+const NETWORK_ERROR_HINT = 'Check your connection and try again.'
 
 export function hintForError(error: unknown): string {
   if (error instanceof TypeError) return NETWORK_ERROR_HINT

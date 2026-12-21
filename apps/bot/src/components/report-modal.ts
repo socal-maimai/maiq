@@ -19,7 +19,7 @@ import {
 } from '@maiq/bot/replies'
 
 const MAX_TITLE_LENGTH = 45
-const NOT_NUMBERS = 'Enter whole numbers for playing and queueing, like 4 and 2.'
+const NOT_NUMBERS = 'Use whole numbers, like 4 playing and 2 waiting.'
 
 class PlayersInput extends TextInput {
   customId = 'players'
@@ -38,7 +38,7 @@ class PlayersLabel extends Label {
 }
 
 class QueueLabel extends Label {
-  label = 'Waiting in queue'
+  label = 'Waiting'
 }
 
 const parseSmallInt = (text: string): number | null =>

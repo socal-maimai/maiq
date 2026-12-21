@@ -4,8 +4,7 @@ import { formatHours, openState } from '@maiq/core/hours'
 import type { BotDeps } from '@maiq/bot/deps'
 import { arcadeOption, replySafely, targetArcade, unix } from '@maiq/bot/replies'
 
-const NO_ARCADE =
-  'This channel has no arcade set up. Add the arcade option, like /hours arcade:Round1 Lakewood.'
+const NO_ARCADE = 'Choose an arcade. For example, try `/hours arcade:Round1 Lakewood`.'
 
 function hoursText(arcade: Arcade, now: Date): string {
   if (!arcade.hours) return `No hours listed for ${arcade.name} yet.`
@@ -18,14 +17,14 @@ function hoursText(arcade: Arcade, now: Date): string {
 
 export class HoursCommand extends Command {
   name = 'hours'
-  override description = 'Show the opening hours of an arcade'
+  override description = 'Check arcade hours'
   override options: CommandOptions
 
   constructor(private readonly deps: BotDeps) {
     super()
     this.options = [
       arcadeOption(deps.statusMessages, {
-        description: "Which arcade. Defaults to this channel's arcade.",
+        description: 'Leave blank to use this channel’s arcade.',
         required: false,
       }),
     ]

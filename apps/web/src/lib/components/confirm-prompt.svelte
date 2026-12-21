@@ -33,7 +33,7 @@
           toast.thanks()
           return
         case 'badRateLimit':
-          toast.error(`You just confirmed this line. ${retryText(response.data.retryAfterMs)}`)
+          toast.error(`You just confirmed this count. ${retryText(response.data.retryAfterMs)}`)
           return
         case 'badValidation':
           toast.error(`${response.message} (${response.data.reason})`)
@@ -53,7 +53,7 @@
 </script>
 
 <section>
-  <p>At <strong>{lineName(line)}</strong>? Is it still <strong>{shown}</strong>?</p>
+  <p>Is it still <strong>{shown}</strong> at <strong>{lineName(line)}</strong>?</p>
   <prompt-actions>
     <button
       type="button"
@@ -63,7 +63,7 @@
       aria-busy={sending}
       onclick={() => void confirm()}
     >
-      <span>Yes, still {shown}</span>
+      <span>Yes</span>
       {#if sending}<busy-ring aria-hidden="true"></busy-ring>{/if}
     </button>
     <button type="button" data-variant="ghost" data-touch onclick={onUpdate}>No, update it</button>

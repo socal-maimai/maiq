@@ -12,6 +12,7 @@
   import { cabsText, checkCount, MAX_QUEUE, maxPlayers } from '@maiq/core/caps'
   import { distanceMiles, FAR_MILES, formatMiles } from '@maiq/core/geo'
   import { retryText } from '@maiq/core/retry'
+  import { TRUST_WINDOW_MS } from '@maiq/core/state'
   import { PostReport } from '@maiq/types'
   import { useQueryClient } from '@tanstack/svelte-query'
   import { apiRequest } from '$lib/api'
@@ -91,20 +92,22 @@
   }
 
   const overCap = (target: Line, max: number): string =>
-    `${lineName(target)} has ${cabsText(target)}, so at most ${max} players.`
+    `${lineName(target)} has ${cabsText(target)}. Only ${max} people can play at once.`
 
   function validate(): { players: number; queue: number } | null {
     const next: Errors = {}
     const p = wholeNumber(players)
     const q = wholeNumber(queue)
     if (!arcade) next.form = 'Pick an arcade.'
-    else if (!line) next.form = 'Pick which line you are reporting.'
-    if (p === null) next.players = 'Enter how many are playing.'
-    if (q === null) next.queue = 'Enter how many are waiting.'
+    else if (!line) next.form = 'Pick a line.'
+    if (p === null) next.players = 'Enter the number of people playing.'
+    if (q === null) next.queue = 'Enter the number of people waiting.'
     if (line && p !== null && q !== null) {
       const problem = checkCount(line, { players: p, queue: q })
       if (problem === 'playersOverCap') next.players = overCap(line, maxPlayers(line))
-      if (problem === 'queueOverCap') next.queue = `The queue can be at most ${MAX_QUEUE}.`
+      if (problem === 'queueOverCap') {
+        next.queue = `You can report up to ${MAX_QUEUE} people waiting.`
+      }
     }
     errors = next
     if (p === null || q === null || Object.keys(next).length > 0) return null
@@ -207,7 +210,8 @@
 
     {#if arcade && farMiles !== null && farMiles > FAR_MILES}
       <p data-tone="warning" role="status">
-        You're {formatMiles(farMiles)} from {arcade.name}. Reports from far away count less.
+        You’re {formatMiles(farMiles)} from {arcade.name}. If someone nearby or on Discord
+        posted a count in the last {TRUST_WINDOW_MS / 60_000} minutes, we’ll show theirs.
       </p>
     {/if}
 
@@ -259,7 +263,7 @@
     <form-actions>
       <button type="button" data-variant="ghost" onclick={() => (open = false)}>Cancel</button>
       <button type="submit" data-variant="primary" disabled={submitting} aria-busy={submitting}>
-        <span>Send</span>
+        <span>Send report</span>
         {#if submitting}<busy-ring aria-hidden="true"></busy-ring>{/if}
       </button>
     </form-actions>

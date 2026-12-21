@@ -53,7 +53,7 @@
   function buttonRow(row: AdminButtonReportJson): AdminRow {
     const line = findLine(row.lineId)
     const cab = line ? cabinetLabel(line, row.cab) : `Cab ${row.cab}`
-    const target = isStation(row) ? 'whole side' : `button ${row.button}`
+    const target = isStation(row) ? 'side' : `button ${row.button}`
     return {
       ...base(row),
       key: `button-${row.id}`,
@@ -100,17 +100,17 @@
   </header>
 
   {#if session.isPending}
-    <admin-note role="status">Checking sign-in…</admin-note>
+    <admin-note role="status">Checking if you’re signed in…</admin-note>
   {:else if !session.data}
     <sign-in>
       {#if signInError}<p role="alert">{signInError}</p>{/if}
-      <p>Only people on the admin list can open this page.</p>
+      <p>Sign in with a Discord account on the admin list.</p>
       <a href="/auth/discord" data-variant="primary">Sign in with Discord</a>
     </sign-in>
   {:else}
     <section aria-labelledby="test-heading">
       <h2 id="test-heading">Test report</h2>
-      <p>Shows on the live board like a normal report, but is marked as a test.</p>
+      <p>Players can see test counts. Only admins see the test label.</p>
       <AdminTestForm
         {busy}
         onSend={report => run(() => actions.sendTest(report), 'Test report sent.')}
@@ -119,7 +119,7 @@
 
     {#if reports.data?.mutes.length}
       <section aria-labelledby="muted-heading">
-        <h2 id="muted-heading">Muted</h2>
+        <h2 id="muted-heading">Muted reporters</h2>
         <ul data-list>
           {#each reports.data.mutes as mute (mute.reporter)}
             <li data-mute>
@@ -148,7 +148,9 @@
         </button>
       </tab-bar>
       {#if reports.isError}
-        <admin-note role="alert">Could not load reports. {hintForError(reports.error)}</admin-note>
+        <admin-note role="alert">
+          We couldn’t load the reports. {hintForError(reports.error)}
+        </admin-note>
       {:else if !reports.data}
         <admin-note role="status">Loading reports…</admin-note>
       {:else if rows.length === 0}

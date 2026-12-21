@@ -2,7 +2,7 @@ export type Count = { players: number; queue: number }
 
 export type ParseCountResult = { ok: true; count: Count } | { ok: false; reason: string }
 
-export const COUNT_HINT = 'Write the count like 4p2q: 4 playing, 2 queueing.'
+export const COUNT_HINT = 'Use 4p2q for 4 playing and 2 waiting.'
 
 const COUNT_PATTERN = /^(\d{1,2})\s*p\s*(\d{1,2})\s*q$/i
 

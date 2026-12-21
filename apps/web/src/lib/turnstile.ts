@@ -51,12 +51,16 @@ function loadScript(): Promise<TurnstileApi> {
         return
       }
       scriptLoad = null
-      reject(new Error('The Turnstile script loaded but did not define window.turnstile'))
+      reject(new Error('We couldn’t start the security check. Reload the page and try again.'))
     })
     script.addEventListener('error', () => {
       scriptLoad = null
       script.remove()
-      reject(new Error('Could not load Turnstile from challenges.cloudflare.com'))
+      reject(
+        new Error(
+          'We couldn’t load the security check. Allow challenges.cloudflare.com and try again.'
+        )
+      )
     })
     document.head.append(script)
   })
@@ -76,7 +80,7 @@ function settle(outcome: { token: string } | { error: Error }): void {
 function replaceWaiter(next: Waiter): void {
   if (waiter) {
     clearTimeout(waiter.timeoutId)
-    waiter.reject(new Error('A newer Turnstile check replaced this one'))
+    waiter.reject(new Error('Another security check is in progress. Wait for it to finish.'))
   }
   waiter = next
 }
@@ -105,7 +109,7 @@ export function turnstileHost(node: HTMLElement): () => void {
   return () => {
     hosts.splice(hosts.indexOf(node), 1)
     if (widget && node.contains(widget.element)) {
-      settle({ error: new Error('The captcha check was cancelled. Try again.') })
+      settle({ error: new Error('Security check canceled. Try again.') })
     }
     retarget()
   }
@@ -120,11 +124,10 @@ function renderWidget(api: TurnstileApi, siteKey: string): Widget {
     execution: 'execute',
     appearance: 'interaction-only',
     callback: token => settle({ token }),
-    'error-callback': code => settle({ error: new Error(`Turnstile failed with code ${code}`) }),
-    'expired-callback': () =>
-      settle({ error: new Error('The Turnstile check expired. Try again.') }),
-    'timeout-callback': () =>
-      settle({ error: new Error('The Turnstile check timed out. Try again.') }),
+    'error-callback': code =>
+      settle({ error: new Error(`Security check failed (code ${code}). Try again.`) }),
+    'expired-callback': () => settle({ error: new Error('Security check expired. Try again.') }),
+    'timeout-callback': () => settle({ error: new Error('Security check timed out. Try again.') }),
     'before-interactive-callback': () => {
       element.dataset['interactive'] = ''
     },
@@ -143,7 +146,7 @@ export async function getTurnstileToken(siteKey: string): Promise<string> {
   const { id } = widget
   return new Promise((resolve, reject) => {
     const timeoutId = setTimeout(() => {
-      settle({ error: new Error('The captcha check took too long. Try again.') })
+      settle({ error: new Error('Security check timed out. Try again.') })
     }, TOKEN_TIMEOUT_MS)
     replaceWaiter({ resolve, reject, timeoutId })
     if (!firstRun) api.reset(id)

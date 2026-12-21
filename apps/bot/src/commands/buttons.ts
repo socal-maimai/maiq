@@ -19,8 +19,7 @@ import {
   targetArcade,
 } from '@maiq/bot/replies'
 
-const NO_ARCADE =
-  'This channel has no arcade set up. Add the arcade option, like /buttons arcade:Round1 Lakewood.'
+const NO_ARCADE = 'Choose an arcade. For example, try `/buttons arcade:Round1 Lakewood`.'
 
 const BUTTONS_IMAGE_NAME = 'buttons.png'
 
@@ -59,7 +58,7 @@ export async function buttonsReply(
 
 export class ButtonsCommand extends Command {
   name = 'buttons'
-  override description = 'Show which cabinet buttons are unreliable or broken at an arcade'
+  override description = 'Check for problems with buttons and cabs'
   override options: CommandOptions
 
   constructor(
@@ -69,7 +68,7 @@ export class ButtonsCommand extends Command {
     super()
     this.options = [
       arcadeOption(deps.statusMessages, {
-        description: "Which arcade. Defaults to this channel's arcade.",
+        description: 'Leave blank to use this channel’s arcade.',
         required: false,
       }),
     ]

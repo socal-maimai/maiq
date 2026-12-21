@@ -155,14 +155,14 @@ const TEXT_DISPLAY = 10
 const MEDIA_GALLERY = 12
 const PUBLIC_URL = 'https://maiq.test'
 const REPORT_LINE =
-  '-# Something wrong? [Report it yourself](https://maiq.test/socal#arcade-burbank)'
+  '-# [Report a button or cabinet problem](https://maiq.test/socal#arcade-burbank)'
 
 describe('/buttons image reply', () => {
   afterEach(() => {
     mock.restore()
   })
 
-  test('attaches the PNG, then the link to report a button, when all is well', async () => {
+  test('attaches the PNG and report link when nobody has reported an issue', async () => {
     const call = await buttonsReplyCall()
     const body = call.body as ReplyBody
     expect((body.flags ?? 0) & COMPONENTS_V2).toBe(COMPONENTS_V2)
@@ -170,7 +170,7 @@ describe('/buttons image reply', () => {
     expect(body.components?.[1]?.content).toBe(REPORT_LINE)
     const gallery = body.components?.[0]
     expect(gallery?.items?.[0]?.media.url).toBe('attachment://buttons.png')
-    expect(gallery?.items?.[0]?.description).toBe('Round1 Burbank: All buttons and sides working')
+    expect(gallery?.items?.[0]?.description).toBe('Round1 Burbank: No current issues reported')
     expect(body.attachments).toEqual([{ id: 0, filename: 'buttons.png' }])
     expect(call.files.map(file => [file.field, file.name])).toEqual([['files[0]', 'buttons.png']])
     const bytes = new Uint8Array((await call.files[0]?.data.arrayBuffer()) ?? new ArrayBuffer(0))

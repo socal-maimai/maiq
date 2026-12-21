@@ -23,7 +23,7 @@
 <Dialog
   bind:open
   title="Where do you usually play?"
-  description="Arcades are sorted by distance from here. This stays on your device."
+  description="We’ll sort by distance from here and save your choice only on this device."
 >
   <Combobox
     {items}

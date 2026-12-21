@@ -79,7 +79,9 @@ describe('/q', () => {
   test('asks for an arcade in an unmapped channel', async () => {
     const t = await createTestBotApp()
     const reply = await replyTo(t, commandInteraction('q', [['count', '1p0q']]))
-    expect(contentOf(reply)).toContain('arcade option')
+    expect(contentOf(reply)).toBe(
+      'Choose an arcade. For example, try `/q count:4p2q arcade:Round1 Lakewood`.'
+    )
   })
 
   test('explains a malformed count', async () => {
@@ -103,7 +105,7 @@ describe('/q', () => {
         ['arcade', '2nd-loop'],
       ])
     )
-    expect(contentOf(reply)).toBe('2nd Loop has 1 cab, so at most 2 players.')
+    expect(contentOf(reply)).toBe('2nd Loop has 1 cab. Only 2 people can play at once.')
   })
 
   test('asks which Lakewood line, then records the pick', async () => {

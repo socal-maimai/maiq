@@ -72,7 +72,7 @@
 <Dialog
   bind:open
   title={arcade?.name ?? ''}
-  description="Tap a button or a screen to see reports or add one."
+  description="Tap a button or screen to read or add a report."
   presentation="drawer"
 >
   {#snippet toolbar()}
@@ -91,8 +91,8 @@
           <button
             type="button"
             data-touch
-            aria-label="Report the whole {cabinet.label}"
-            title="Report the whole cab"
+            aria-label="Report both sides of {cabinet.label}"
+            title="Report both sides"
             data-status={cabStatus(cabinet)}
             onclick={() => pick({ kind: 'wholeCab', lineId: cabinet.line.id, cab: cabinet.cab })}
           >

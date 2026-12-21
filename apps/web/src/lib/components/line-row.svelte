@@ -43,7 +43,7 @@
   {#key shown}
     <line-count
       role="img"
-      aria-label={count ? `${count.players} playing, ${count.queue} queueing` : 'Unknown'}
+      aria-label={count ? `${count.players} playing, ${count.queue} waiting` : 'No recent count'}
       data-wide={count && count.queue >= 10 ? '' : undefined}
       data-unknown={count ? undefined : ''}
       data-bump={bump ? '' : undefined}
@@ -67,7 +67,7 @@
     {#if reportedAt}
       <time datetime={reportedAt.toISOString()}>{formatAge(reportedAt, clock.now)}</time>
     {:else}
-      <span data-part="age">no updates</span>
+      <span data-part="age">no reports</span>
     {/if}
   </line-footer>
   {#if lineState?.verified}

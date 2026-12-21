@@ -157,7 +157,7 @@
                 {/if}
                 {#if summary.kind === 'none'}
                   <span data-part="count">?</span>
-                  <span data-part="empty">No reports yet</span>
+                  <span data-part="empty">No recent count</span>
                 {:else}
                   <span data-part="count">
                     {summary.count.players}<i>p</i>{summary.count.queue}<i>q</i>
