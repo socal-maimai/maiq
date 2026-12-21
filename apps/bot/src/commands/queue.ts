@@ -7,7 +7,7 @@ import {
   type MessagePayload,
 } from '@buape/carbon'
 import { soleLine } from '@maiq/core/arcades'
-import { parseCount } from '@maiq/core/count'
+import { COUNT_HINT, parseCount } from '@maiq/core/count'
 import { PickLineButton } from '@maiq/bot/components/pick-line-button'
 import type { BotDeps } from '@maiq/bot/deps'
 import {
@@ -20,13 +20,11 @@ import {
   targetArcade,
 } from '@maiq/bot/replies'
 
-const NO_ARCADE =
-  'This channel has no arcade set up. Add the arcade option, ' +
-  'like /q count:4p2q arcade:Round1 Lakewood.'
+const NO_ARCADE = 'Choose an arcade. For example, try `/q count:4p2q arcade:Round1 Lakewood`.'
 
 export class QueueCommand extends Command {
   name = 'q'
-  override description = 'Report the queue at an arcade, like 4p2q'
+  override description = 'Update the queue at an arcade'
   override options: CommandOptions
 
   constructor(private readonly deps: BotDeps) {
@@ -34,13 +32,13 @@ export class QueueCommand extends Command {
     this.options = [
       {
         name: 'count',
-        description: 'Playing and queueing, like 4p2q',
+        description: COUNT_HINT,
         type: ApplicationCommandOptionType.String,
         required: true,
         max_length: 12,
       },
       arcadeOption(deps.statusMessages, {
-        description: "Which arcade. Defaults to this channel's arcade.",
+        description: 'Leave blank to use this channel’s arcade.',
         required: false,
       }),
     ]

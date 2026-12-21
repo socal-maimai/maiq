@@ -14,23 +14,23 @@ import { discordStatus } from '@maiq/bot/discord-status'
 
 const MISSING_ACCESS =
   'I need View Channel, Send Messages, Pin Messages, Add Reactions, and Read Message History ' +
-  'in this channel. Add them and run /setup again.'
+  'in this channel. Grant those permissions and run /setup again.'
 
-const NOT_ALLOWED = 'Only people who can Manage Channels here can run /setup.'
+const NOT_ALLOWED = 'You need Manage Channels or maiq admin access to run /setup.'
 
 const canManageChannels = (member: APIInteractionGuildMember | undefined): boolean =>
   member !== undefined && (BigInt(member.permissions) & BigInt(Permission.ManageChannels)) !== 0n
 
 export class SetupCommand extends Command {
   name = 'setup'
-  override description = 'Post and pin the live queue status for an arcade in this channel'
+  override description = 'Pin the live queue in this channel'
   override options: CommandOptions
 
   constructor(private readonly deps: BotDeps) {
     super()
     this.options = [
       arcadeOption(deps.statusMessages, {
-        description: 'The arcade this channel is for',
+        description: 'Which arcade do you want to track?',
         required: true,
       }),
     ]
@@ -43,10 +43,10 @@ export class SetupCommand extends Command {
 
   private async setUp(interaction: CommandInteraction): Promise<MessagePayload> {
     const arcade = resolveArcade(interaction.options.getString('arcade', true))
-    if (!arcade) return { content: 'Unknown arcade.' }
+    if (!arcade) return { content: 'Choose an arcade from the list.' }
     const channelId = interaction.rawData.channel?.id
     const guildId = interaction.rawData.guild_id
-    if (!channelId || !guildId) return { content: 'Run /setup inside a server channel.' }
+    if (!channelId || !guildId) return { content: 'Run /setup in a server channel.' }
     const member = interaction.rawData.member
     const isMaiqAdmin = member !== undefined && this.deps.adminIds.includes(member.user.id)
     if (!isMaiqAdmin && !canManageChannels(member)) return { content: NOT_ALLOWED }
@@ -75,6 +75,6 @@ export class SetupCommand extends Command {
         deleteMessageIfPresent(interaction.client, oldChannelId, oldMessageId)
       )
     )
-    return { content: `Pinned the live ${arcade.name} status here.` }
+    return { content: `I pinned the queue for ${arcade.name}.` }
   }
 }

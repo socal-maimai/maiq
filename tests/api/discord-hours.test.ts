@@ -136,6 +136,6 @@ describe('queue actions while closed', () => {
     expect(await countOf(t, 'temecula')).toEqual({ players: 4, queue: 2 })
     expect(t.discord.calls.map(c => c.method)).toEqual(['PUT'])
     const reply = await replyTo(t, commandInteraction('q', [['count', '1p0q']]))
-    expect(contentOf(reply)).toBe('You updated Round1 Temecula a moment ago. Try again in 1 min.')
+    expect(contentOf(reply)).toBe('You just updated Round1 Temecula. Try again in 1 min.')
   })
 })

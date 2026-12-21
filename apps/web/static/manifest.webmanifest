@@ -1,7 +1,7 @@
 {
   "name": "maimai queues",
   "short_name": "maiq",
-  "description": "Live maimai queues at SoCal arcades",
+  "description": "Live maimai queues at California arcades",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#eaf0f6",

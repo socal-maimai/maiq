@@ -27,8 +27,8 @@
       : arcade.city
   )
   const statusLabel = $derived(
-    `${cabs} ${cabs === 1 ? 'cabinet' : 'cabinets'}. Button status: ${
-      issues?.worst ? issueText(issues) : 'all good'
+    `${cabs} ${cabs === 1 ? 'cabinet' : 'cabinets'}. View cabinet reports. ${
+      issues?.worst ? issueText(issues) : 'No current issues reported'
     }`
   )
   const grouped = $derived(arcade.lines.length > 1)
@@ -47,7 +47,9 @@
         <span>{place}</span>
       {/if}
       {#if arcade.unofficial}
-        <unofficial-tag title="Not on SEGA's network, so Aime cards won't save plays here">
+        <unofficial-tag
+          title="You can’t save scores with Aime here. These cabs are off SEGA’s network."
+        >
           Unofficial
         </unofficial-tag>
       {/if}

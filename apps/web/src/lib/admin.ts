@@ -57,14 +57,14 @@ export const adminActions = (queryClient: QueryClient) => ({
 })
 
 export const SIGN_IN_ERRORS: Record<string, string> = {
-  cancelled: 'Sign-in was cancelled.',
-  expired: 'That sign-in took too long. Try again.',
-  notAdmin: 'That Discord account is not on the admin list.',
-  discord: 'Discord did not answer. Try again.',
+  cancelled: 'Sign-in canceled.',
+  expired: 'We couldn’t verify your sign-in. Try again.',
+  notAdmin: 'That Discord account isn’t on the admin list.',
+  discord: 'We couldn’t sign you in with Discord. Try again.',
 }
 
 export async function signOut(queryClient: QueryClient): Promise<void> {
   const response = await fetch('/auth/logout', { method: 'POST' })
-  if (!response.ok) throw new Error(`Sign-out returned ${response.status}`)
+  if (!response.ok) throw new Error(`Couldn’t sign out (error ${response.status}). Try again.`)
   queryClient.setQueryData(adminKeys.session, null)
 }

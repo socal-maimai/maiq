@@ -1,4 +1,6 @@
 <script lang="ts" module>
+  import { GEOFENCE_METERS } from '@maiq/core/geo'
+
   const LOBES = 8
   const STEPS = 160
 
@@ -10,7 +12,7 @@
     return `${x.toFixed(2)} ${y.toFixed(2)}`
   }
 
-  const LABEL = 'This report was location-verified.'
+  const LABEL = `Someone within ${GEOFENCE_METERS} m of the arcade reported this count.`
 
   const SCALLOP = `M${Array.from({ length: STEPS }, (_, step) => point(step)).join('L')}Z`
 </script>

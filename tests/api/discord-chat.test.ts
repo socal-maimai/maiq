@@ -104,7 +104,7 @@ describe('chat messages', () => {
     await t.receiveChat(message)
     expect(await countOf(t, 'temecula')).toBeNull()
     const [reply] = replies(t)
-    expect(reply?.content).toBe('Round1 Temecula has 2 cabs, so at most 4 players.')
+    expect(reply?.content).toBe('Round1 Temecula has 2 cabs. Only 4 people can play at once.')
     expect(reply?.allowed_mentions.replied_user).toBe(false)
     expect(reply?.message_reference).toEqual({ message_id: message.id, fail_if_not_exists: false })
   })
@@ -114,9 +114,7 @@ describe('chat messages', () => {
     await t.receiveChat(fakeGatewayMessage({ content: '1p0q' }))
     await t.receiveChat(fakeGatewayMessage({ content: '2p0q' }))
     expect(await countOf(t, 'temecula')).toEqual({ players: 1, queue: 0 })
-    expect(replies(t)[0]?.content).toBe(
-      'You updated Round1 Temecula a moment ago. Try again in 1 min.'
-    )
+    expect(replies(t)[0]?.content).toBe('You just updated Round1 Temecula. Try again in 1 min.')
   })
 
   test('uses a line keyword at Lakewood', async () => {
@@ -172,7 +170,7 @@ describe('line picker from chat', () => {
       {
         type: 7,
         data: {
-          content: 'Round1 Lakewood (Main cabs) has 2 cabs, so at most 4 players.',
+          content: 'Round1 Lakewood (Main cabs) has 2 cabs. Only 4 people can play at once.',
           components: [],
         },
       },

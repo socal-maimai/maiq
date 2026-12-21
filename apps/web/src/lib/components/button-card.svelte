@@ -58,8 +58,8 @@
 
   const PIPS = Array.from({ length: AGREE_PEOPLE }, (_, index) => index)
   const COUNTER_FROM = 40
-  const BUTTON_EXAMPLE = 'e.g. needs a hard press to register, misses holds'
-  const STATION_EXAMPLE = 'e.g. screen is black, card reader does nothing'
+  const BUTTON_EXAMPLE = 'I have to press extra hard for it to register.'
+  const STATION_EXAMPLE = 'The screen goes black mid-song.'
 
   const id = $props.id()
   const queryClient = useQueryClient()
@@ -94,14 +94,14 @@
   })
   const title = $derived.by(() => {
     if (!target) return ''
-    if (target.kind === 'wholeCab') return `${cabName}, whole cab`
+    if (target.kind === 'wholeCab') return `${cabName}, both sides`
     const { side, button } = target.ref
     if (isStation(target.ref)) return `${cabName}, ${side}P side`
     return `${side}P button ${button}: ${STATUS_LABEL[confirmed]}`
   })
   const description = $derived.by(() => {
     if (!target) return ''
-    if (target.kind === 'wholeCab') return 'Your report goes to both sides.'
+    if (target.kind === 'wholeCab') return 'You’ll send one report for 1P and one for 2P.'
     return isStation(target.ref) ? `Status: ${stationStatusLabel[confirmed]}` : cabName
   })
   const miniLabel = $derived(one ? `${one.side}P` : 'Both')
@@ -162,12 +162,12 @@
         return { kind: 'sent' }
       case 'badButtonCooldown': {
         const wait = retryText(response.data.retryAfterMs)
-        return { kind: 'refused', hint: `You reported this ${noun} a few minutes ago. ${wait}` }
+        return { kind: 'refused', hint: `You just reported this ${noun}. ${wait}` }
       }
       case 'badTooManyButtonReports':
         return {
           kind: 'refused',
-          hint: `You've sent a lot of reports. ${retryText(response.data.retryAfterMs)}`,
+          hint: `You’ve reached the report limit. ${retryText(response.data.retryAfterMs)}`,
         }
       case 'badValidation':
       case 'badCaptcha':
@@ -181,8 +181,8 @@
     if (checked.ok) return checked.description
     hint =
       checked.problem === 'required'
-        ? 'Add a short description.'
-        : `Keep it to ${DESCRIPTION_MAX} characters.`
+        ? 'Describe what went wrong.'
+        : `Use ${DESCRIPTION_MAX} characters or fewer.`
     nudge(textarea, { preventScroll: true })
     return null
   }
@@ -200,7 +200,7 @@
     const reportPartial = (): void => {
       const [first] = sentHere
       if (first && sentHere.length < refs.length) {
-        toast.error(`${first.side}P side sent. Report the other side again.`)
+        toast.error(`We got your ${first.side}P report. Please report the other side again.`)
       }
     }
     sending = true
@@ -289,7 +289,7 @@
           <button
             type="button"
             data-touch
-            aria-label="How status changes"
+            aria-label="When we update the status"
             aria-describedby="{id}-tip"
             aria-expanded={tipOpen}
             onclick={() => (tipOpen = !tipOpen)}
@@ -314,7 +314,7 @@
             </svg>
           </button>
           <span id="{id}-tip" role="tooltip">
-            A {station ? "side's" : "button's"} status changes when {AGREE_PEOPLE} people agree.
+            At least {AGREE_PEOPLE} players must agree before we change the status.
           </span>
         </info-tip>
       </pending-line>
@@ -339,7 +339,7 @@
     </ul>
   {/if}
 
-  <card-ask>How does it play?</card-ask>
+  <card-ask>Does it work?</card-ask>
   <kind-choices bind:this={choices}>
     {#each REPORT_KINDS as kind (kind)}
       <button
@@ -358,7 +358,7 @@
     {@const required = needsDescription(draft.kind)}
     <problem-fields>
       <label>
-        <span>{required ? "What's going on?" : 'Anything to add? (optional)'}</span>
+        <span>{required ? 'What went wrong?' : 'Notes (optional)'}</span>
         <textarea
           bind:this={textarea}
           bind:value={() => draft.text, setText}

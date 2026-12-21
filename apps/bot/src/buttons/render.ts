@@ -14,7 +14,7 @@ import {
   summarizeIssues,
 } from '@maiq/core/buttons'
 
-const ALL_WORKING = 'All buttons and sides working'
+const NO_ISSUES = 'No current issues reported'
 
 export const MAX_TEXT_LENGTH = 3800
 
@@ -23,8 +23,7 @@ export function reportUrl(publicUrl: string, arcade: Arcade): string {
   return `${base}/${arcade.region}#arcade-${arcade.id}`
 }
 
-export const reportLine = (url: string): string =>
-  `-# Something wrong? [Report it yourself](${url})`
+export const reportLine = (url: string): string => `-# [Report a button or cabinet problem](${url})`
 
 export type ButtonsMessage = {
   heading: string
@@ -97,13 +96,13 @@ function layoutBlocks(blocks: readonly Block[], budget: number) {
   return { texts, covered }
 }
 
-const moreLine = (remaining: number): string => `-# …and ${remaining} more need attention`
+const moreLine = (remaining: number): string => `-# …and ${remaining} more`
 
 const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1)
 
 export function buttonsMessage(arcade: Arcade, states: readonly ButtonState[]): ButtonsMessage {
   const issues = summarizeIssues(states)
-  const summary = issues.total === 0 ? ALL_WORKING : capitalize(issueText(issues))
+  const summary = issues.total === 0 ? NO_ISSUES : capitalize(issueText(issues))
   const heading = `## ${arcade.name}\n-# ${summary}`
   const problems = states.filter(state => state.status !== 'good')
   const blocks = cabinetsOf(arcade)

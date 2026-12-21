@@ -23,10 +23,10 @@
 <header>
   <h1>maimai queues</h1>
   {#if origin.kind === 'position'}
-    <p>{@render pin()}<span>You are near <strong>{origin.near.city}</strong></span></p>
+    <p>{@render pin()}<span>You’re near <strong>{origin.near.city}</strong></span></p>
   {:else if origin.kind === 'home'}
     <button type="button" data-touch onclick={() => (picking = true)}>
-      {@render pin()}<span>Sorting from <strong>{origin.arcade.name}</strong></span>
+      {@render pin()}<span>Distances from <strong>{origin.arcade.name}</strong></span>
     </button>
   {:else if viewer.status === 'unavailable'}
     <button type="button" data-touch onclick={() => (picking = true)}>

@@ -10,14 +10,14 @@
 
 </div>
 
-maiq tracks live [maimai DX](https://maimai.sega.com/) queues at arcades across California. Players report how many people are playing and waiting in shorthand (`4p2q` means &ldquo;4 playing, 2 queuing&rdquo;), and everyone else sees the current count, how old it is, and how long they would wait if they left now.
+Check the [maimai DX](https://maimai.sega.com/) queue before you head to a California arcade. Players post counts like `4p2q` for four people playing and two waiting. You can see when someone last checked and how many rounds you might sit out between turns.
 
-There are two places where you can report a queue:
+- **On the web**, pick SoCal or NorCal and choose **Update a queue**. Share your location to see the closest arcades first, or pick a home arcade to sort by distance from there.
+- **On Discord**, post a count in the arcade’s channel. The bot reacts with ✅ when it saves your report. Type `q?` to check the queue or look at the pinned message.
 
-- The website opens on a map of California and splits arcades into SoCal and NorCal pages. Each page sorts its arcades by distance and detects if you are standing inside an arcade. Reports from inside an arcade are &ldquo;verified&rdquo; and outrank reports more distant.
-- The Discord bot pins a live status message in each arcade's channel and reads counts from chat. The bot will react with ✅ if it properly parses and updates a report.
+If you share your location and post within 400 meters of the arcade, we mark your count as verified. We prioritize verified counts and Discord updates over unverified web reports for 10 minutes.
 
-maiq also tracks cabinet hardware. Anyone can report a button or cabinet as unreliable/broken, or a whole side as down.
+To report a faulty button or a whole side that’s down, open the cabinet list on the website. You can also let people know when it works again.
 
 ---
 
@@ -50,19 +50,19 @@ maiq requires [Bun v1.3+](https://bun.sh/) and Docker.
    bun dev
    ```
 
-   The web app runs at http://localhost:5180 and proxies `/api` to the API on port 3000. `maiq.d/00-defaults.yaml` uses Cloudflare's dummy Turnstile keys for local development purposes.
+   The web app runs at http://localhost:5180 and proxies `/api` to the API on port 3000. `maiq.d/00-defaults.yaml` uses Cloudflare’s Turnstile test keys for local development.
 
-Arcades are listed in `packages/core/src/arcades.ts`. Each one has a region (`socal` or `norcal`), exact coordinates (used for the 400 m "verified" check), and an `unofficial` flag for cabinets that are not on SEGA's network.
+Edit `packages/core/src/arcades.ts` to add an arcade or change its region (`socal` or `norcal`), coordinates, or hours. Set `unofficial` for cabinets outside SEGA’s network.
 
-The California outline in `apps/web/src/lib/map/california.ts` is generated from the US Census Bureau's [cartographic boundary files](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html). Extract California's rings from `cb_2023_us_state_500k` as a JSON array of `[lng, lat]` rings, then run `bun apps/web/scripts/california-outline.ts <rings.json> apps/web/src/lib/map/california.ts`.
+To redraw the California map, download the US Census Bureau’s [cartographic boundary files](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html). Extract California's rings from `cb_2023_us_state_500k` as a JSON array of `[lng, lat]` rings, then run `bun apps/web/scripts/california-outline.ts <rings.json> apps/web/src/lib/map/california.ts`.
 
 Before committing, run `bun run lint`, `bun run format:check`, `bun run typecheck`, and `bun run test`. If you change `packages/db/src/schema.ts`, run `bun run db:generate` and commit the new migration.
 
 ### Deployment
 
-maiq ships as one Docker image that serves the web app, the API, and the Discord bot behind nginx.
+Run the web app, API, and Discord bot behind nginx in one Docker container.
 
-1. Copy `.env.example` to `.env` and fill it in. The image refuses to start without `MAIQ_PUBLIC_URL` or with Cloudflare's Turnstile test keys, so create a real [Turnstile](https://developers.cloudflare.com/turnstile/) widget first.
+1. Copy `.env.example` to `.env` and fill it in. Set `MAIQ_PUBLIC_URL` and add keys from your own [Turnstile](https://developers.cloudflare.com/turnstile/) widget. You can’t start the app in production with test keys.
 2. Start the stack:
 
    ```sh
@@ -85,11 +85,11 @@ maiq ships as one Docker image that serves the web app, the API, and the Discord
 5. Invite the bot with the `bot` and `applications.commands` scopes and the View Channel, Send Messages, Pin Messages, Add Reactions, and Read Message History permissions.
 6. In each arcade's channel, run `/setup arcade:<arcade>` to post and pin its live status.
 
-`/hours` shows an arcade's opening hours, and while a SoCal arcade is closed the bot answers queue reports and `q?` with when it opens.
+Use `/hours` to check when an arcade opens. If you ask about a queue or post a count while a SoCal arcade is closed, the bot tells you when it reopens.
 
 ### Admin dashboard
 
-`/admin` lists recent reports and lets admins hide a report, mute a reporter, or send a test report. Hidden reports are kept in the database but leave the live board. A muted reporter's new reports are saved as hidden. Test reports show on the live board and are flagged so stats can skip them.
+At `/admin`, you can hide a report without deleting it or mute someone to hide their future reports automatically. You can also send a test count. Players see it like any other count, so exclude rows marked `test` when you calculate statistics.
 
 1. In the developer portal under **OAuth2**, add the redirect `https://<your domain>/auth/discord/callback` and copy the client secret into `MAIQ_DISCORD_CLIENT_SECRET`.
 2. Set `MAIQ_SESSION_SECRET` to a random string of at least 32 characters, for example the output of `openssl rand -hex 32`.

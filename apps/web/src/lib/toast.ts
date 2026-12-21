@@ -14,7 +14,7 @@ export const toaster = zagToast.createStore({
 
 export const toast = {
   thanks(): void {
-    toaster.success({ title: 'Thank you for your contribution!' })
+    toaster.success({ title: 'Thanks for the update!' })
   },
   error(title: string): void {
     toaster.error({ title })

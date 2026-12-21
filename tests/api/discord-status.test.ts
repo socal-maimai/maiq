@@ -40,7 +40,7 @@ describe('/setup', () => {
   test('posts a Components V2 status message, pins it, and records it', async () => {
     const t = await createTestBotApp()
     const reply = await replyTo(t, commandInteraction('setup', [['arcade', 'lakewood']]))
-    expect(contentOf(reply)).toBe('Pinned the live Round1 Lakewood status here.')
+    expect(contentOf(reply)).toBe('I pinned the queue for Round1 Lakewood.')
     const post = t.discord.calls.find(
       c => c.method === 'POST' && c.path === '/api/v10/channels/222/messages'
     )
@@ -108,7 +108,7 @@ describe('/setup', () => {
       t,
       commandInteraction('setup', [['arcade', 'lakewood']], { permissions: '0' })
     )
-    expect(contentOf(reply)).toBe('Only people who can Manage Channels here can run /setup.')
+    expect(contentOf(reply)).toBe('You need Manage Channels or maiq admin access to run /setup.')
     expect(await t.statusMessages.forChannel(CHANNEL_ID)).toEqual([])
     expect(
       t.discord.calls.some(call => call.method === 'POST' && call.path.includes('/channels/'))
@@ -124,7 +124,7 @@ describe('/setup', () => {
         permissions: '0',
       })
     )
-    expect(contentOf(reply)).toBe('Pinned the live Round1 Lakewood status here.')
+    expect(contentOf(reply)).toBe('I pinned the queue for Round1 Lakewood.')
   })
 
   test('deletes the posted message when pinning fails', async () => {
@@ -135,7 +135,7 @@ describe('/setup', () => {
     const reply = await replyTo(t, commandInteraction('setup', [['arcade', 'lakewood']]))
     expect(contentOf(reply)).toBe(
       'I need View Channel, Send Messages, Pin Messages, Add Reactions, and Read Message History ' +
-        'in this channel. Add them and run /setup again.'
+        'in this channel. Grant those permissions and run /setup again.'
     )
     expect(
       t.discord.calls.some(
@@ -185,7 +185,7 @@ describe('status message buttons', () => {
       t,
       modalInteraction('report:line=burbank', { players: 'two', queue: '1' })
     )
-    expect(contentOf(reply)).toBe('Enter whole numbers for playing and queueing, like 4 and 2.')
+    expect(contentOf(reply)).toBe('Use whole numbers, like 4 playing and 2 waiting.')
   })
 })
 

@@ -57,7 +57,7 @@
 <page-shell>
   <header>
     <h1>maimai queues</h1>
-    <p>Live queues at California arcades. Pick your region!</p>
+    <p>Pick a region to check the wait.</p>
   </header>
 
   <CaliforniaMap {states} />
@@ -65,7 +65,10 @@
   <ul>
     {#each regions as { region, arcades, fresh } (region.id)}
       <li>
-        <a href="/{region.id}" aria-label="{region.fullName}, {arcades} arcades, {fresh} live">
+        <a
+          href="/{region.id}"
+          aria-label="{region.fullName}, {arcades} arcades, {fresh} with recent reports"
+        >
           <strong>{region.name}</strong>
           <span>{arcades} arcades</span>
           {#if fresh > 0}<span data-fresh>{fresh} live</span>{/if}

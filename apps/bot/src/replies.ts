@@ -23,8 +23,8 @@ import type { ConfirmInput, ReportInput, WriteResult } from '@maiq/core/queue'
 import { retryText } from '@maiq/core/retry'
 import type { BotLogger, StatusMessageStore } from '@maiq/bot/deps'
 
-export const SOMETHING_WENT_WRONG = 'Something went wrong on our side. Try again in a minute.'
-export const OUT_OF_DATE = 'That button is out of date. Post the count in chat or use /q.'
+export const SOMETHING_WENT_WRONG = 'I couldn’t do that. Try again in a minute.'
+export const OUT_OF_DATE = 'That button no longer works. Post the count in chat or use /q.'
 
 const MAX_CHOICES = 25
 
@@ -90,15 +90,15 @@ export function describeWrite(
   }
   switch (result.error) {
     case 'unknownLine':
-      return 'That arcade line no longer exists.'
+      return 'I couldn’t find that line. Pick the arcade again with /q.'
     case 'playersOverCap':
-      return `${name} has ${cabsText(line)}, so at most ${result.maxPlayers} players.`
+      return `${name} has ${cabsText(line)}. Only ${result.maxPlayers} people can play at once.`
     case 'queueOverCap':
-      return `The queue can be at most ${result.maxQueue}.`
+      return `You can report up to ${result.maxQueue} people waiting.`
     case 'rateLimited':
-      return `You updated ${name} a moment ago. ${retryText(result.retryAfterMs)}`
+      return `You just updated ${name}. ${retryText(result.retryAfterMs)}`
     case 'nothingToConfirm':
-      return `${name} has no recent report to confirm. Use Update instead.`
+      return `Nobody’s posted a count for ${name} recently. Tap Update to add one.`
   }
 }
 

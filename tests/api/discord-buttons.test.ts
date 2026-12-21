@@ -16,11 +16,10 @@ import { arcade } from 'maiq-tests-api/support/lookup'
 
 const COMPONENTS_V2 = 1 << 15
 const EPHEMERAL = 1 << 6
-const NO_ARCADE =
-  'This channel has no arcade set up. Add the arcade option, like /buttons arcade:Round1 Lakewood.'
+const NO_ARCADE = 'Choose an arcade. For example, try `/buttons arcade:Round1 Lakewood`.'
 
 const reportLine = (arcadeId: string): string =>
-  `-# Something wrong? [Report it yourself](https://maiq.test/socal#arcade-${arcadeId})`
+  `-# [Report a button or cabinet problem](https://maiq.test/socal#arcade-${arcadeId})`
 
 type V2Body = {
   flags?: number
@@ -48,7 +47,7 @@ const report = (overrides: Partial<ButtonReportInput>): ButtonReportInput => ({
 })
 
 describe('/buttons', () => {
-  test('replies publicly in Components V2 and says everything works', async () => {
+  test('replies publicly with the image and report link when there are no reported issues', async () => {
     const t = await createTestBotApp()
     const body = await replyBody(t, commandInteraction('buttons', [['arcade', 'burbank']]))
     expect(callbacks(t.discord.calls)).toEqual([{ type: 5, data: {} }])
@@ -93,7 +92,7 @@ describe('/buttons', () => {
     expect(edits(t.discord.calls)).toEqual([])
   })
 
-  test('says something went wrong, privately, when the channel lookup fails', async () => {
+  test('replies privately when the channel lookup fails', async () => {
     const t = await createTestBotApp()
     spyOn(t.statusMessages, 'forChannel').mockRejectedValue(new Error('db down'))
     const logged: unknown[] = []
@@ -105,7 +104,7 @@ describe('/buttons', () => {
     expect(callbacks(t.discord.calls)).toEqual([
       {
         type: 4,
-        data: { content: 'Something went wrong on our side. Try again in a minute.', flags: 64 },
+        data: { content: 'I couldn’t do that. Try again in a minute.', flags: 64 },
       },
     ])
     expect(logged).toEqual([expect.objectContaining({ interaction: '/buttons' })])
@@ -205,11 +204,11 @@ describe('buttonsMessage', () => {
     expect(message.cabinets).toBe('**Cab 1**\n`1P` 🔴 side down')
   })
 
-  test('has no cabinet text when everything works', () => {
+  test('omits the cabinet list when there are no reported issues', () => {
     expect(buttonsMessage(arcade('burbank'), []).cabinets).toBeNull()
   })
 
-  test('caps the text at the Discord limit and says how many more need attention', () => {
+  test('caps the text at the Discord limit and counts the issues left out', () => {
     const puenteHills = arcade('puente-hills')
     const [line] = puenteHills.lines
     if (!line) throw new Error('test setup: no Puente Hills line')
@@ -227,7 +226,7 @@ describe('buttonsMessage', () => {
 
     const cabinets = message.cabinets ?? ''
     expect(message.heading.length + cabinets.length).toBeLessThanOrEqual(MAX_TEXT_LENGTH)
-    const trailer = cabinets.match(/\n-# …and (\d+) more need attention$/)
+    const trailer = cabinets.match(/\n-# …and (\d+) more$/)
     expect(trailer).not.toBeNull()
     const listed = cabinets.match(/🔴 \*\*\d+\*\* broken/g)?.length ?? 0
     expect(listed + Number(trailer?.[1])).toBe(states.length)

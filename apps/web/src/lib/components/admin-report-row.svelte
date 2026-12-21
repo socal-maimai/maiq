@@ -48,7 +48,7 @@
     {#if row.detail}<p data-detail>{row.detail}</p>{/if}
     <report-tags>
       <span title={row.reporter}>{shortReporter(row.reporter, row.reporterName)}</span>
-      {#if row.verified}<span data-tone="verified">at arcade</span>{/if}
+      {#if row.verified}<span data-tone="verified">near arcade</span>{/if}
       {#if row.test}<span data-tone="test">test</span>{/if}
       {#if row.hidden}<span data-tone="hidden">hidden</span>{/if}
       {#if row.muted}<span data-tone="hidden">muted</span>{/if}

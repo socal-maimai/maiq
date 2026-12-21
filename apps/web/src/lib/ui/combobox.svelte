@@ -63,7 +63,7 @@
       readonly={touch || undefined}
       inputmode={touch ? 'none' : undefined}
     />
-    <button {...api.getTriggerProps()} aria-label="Show all">
+    <button {...api.getTriggerProps()} aria-label="Show all arcades">
       <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
         <path
           d="M3.5 6L8 10.5L12.5 6"
@@ -81,7 +81,7 @@
     {#each filtered as item (item.value)}
       <li {...api.getItemProps({ item })}>{item.label}</li>
     {:else}
-      <li data-empty role="presentation">No arcades match</li>
+      <li data-empty role="presentation">No matching arcades</li>
     {/each}
   </ul>
 </div>

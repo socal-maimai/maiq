@@ -110,7 +110,7 @@
     {#if lines.data}
       {#if lines.isError}
         <load-note role="status">
-          <span>Could not refresh the queues. Showing the last update.</span>
+          <span>We couldn’t refresh the queues. You’re seeing the last counts we got.</span>
           {@render retry()}
         </load-note>
       {/if}
@@ -122,7 +122,7 @@
       />
     {:else if lines.isError}
       <load-note role="alert" data-blocking>
-        <span>Could not load the queues. {hintForError(lines.error)}</span>
+        <span>We couldn’t load the queues. {hintForError(lines.error)}</span>
         {@render retry()}
       </load-note>
     {:else}
